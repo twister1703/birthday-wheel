@@ -1,0 +1,239 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anika's Birthday Wheel</title>
+<style>
+html, body {height:100%;margin:0;overflow:hidden}
+body{font-family:Georgia,serif;color:#fff4df;background:radial-gradient(circle at center,#2b1742 0,#171127 52%,#08091a 100%)}
+.wheel{position:absolute;width:min(84vh,84vw);height:min(84vh,84vw);left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid rgba(224,193,112,.18);border-radius:50%;box-shadow:0 0 70px rgba(183,91,176,.12),inset 0 0 60px rgba(0,0,0,.25);visibility:hidden}
+body.started .wheel{visibility:visible;animation:grand-entry 3600ms cubic-bezier(.16,1,.3,1) both,wheel-breathe 5s 3.6s ease-in-out infinite}
+.wheel:before{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg 300deg,rgba(255,224,153,.08) 320deg,rgba(255,236,190,.9) 344deg,rgba(255,224,153,.12) 354deg,transparent 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 7px rgba(255,220,145,.8));animation:rim-sweep 9s linear infinite}
+.ring{position:absolute;inset:9%;border:1px solid rgba(224,193,112,.12);border-radius:50%}
+.spoke{position:absolute;left:50%;top:50%;width:50%;height:1px;transform-origin:left center;opacity:.16}
+.spoke:after{content:"";position:absolute;right:-3px;top:-3px;width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.orbit-label{position:absolute;left:50%;top:50%;width:160px;height:18px;transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--r));display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-size:6px;line-height:1.05;color:var(--c);opacity:0;transition:opacity .5s ease,filter .5s ease;filter:blur(2px)}
+.orbit-label span{display:block;width:100%;text-align:center;overflow-wrap:anywhere}
+.orbit-label.flip span{transform:rotate(180deg)}
+.orbit-label.visible{opacity:.9;filter:blur(0);text-shadow:0 0 10px currentColor}
+.orbit-label.visible span{animation:sentence-arrive 850ms cubic-bezier(.16,1,.3,1) both}
+.center{position:absolute;left:50%;top:50%;width:40%;height:40%;transform:translate(-50%,-50%) rotate(0deg);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7%;background:radial-gradient(circle,#fff8e8 0,#ead8bb 58%,#c3a878 100%);color:#352b46;box-shadow:0 0 34px rgba(255,214,138,.42)}
+.title{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.22em;margin-bottom:22px}
+.phrase{font-size:clamp(15px,2.1vh,21px);line-height:1.28;min-height:5.2em;display:flex;align-items:center}
+.counter{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.14em;color:#9b7442;margin-top:18px}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff3b7;opacity:.45;animation:twinkle 2.4s ease-in-out infinite alternate}
+.intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(68,39,89,.94),rgba(8,9,26,.99) 72%);transition:opacity 900ms ease,visibility 900ms ease}
+.intro.launching{z-index:3;pointer-events:none;background:transparent}
+.intro.launching .intro-card{animation:intro-launch 900ms cubic-bezier(.2,.8,.2,1) both}
+.surprise-button.chosen{animation:button-ignite 900ms ease-in both}
+.intro.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-card{text-align:center;width:min(700px,90vw);padding:36px 22px}
+.intro-kicker{font:700 11px Arial,sans-serif;letter-spacing:.42em;color:#e7c780;text-transform:uppercase}
+.intro-title{font-size:clamp(34px,7vw,72px);line-height:1.04;margin:22px 0 14px;color:#fff5e3;text-shadow:0 0 28px rgba(255,215,145,.38)}
+.intro-copy{font-size:17px;color:#d9c9e6;margin:0 0 34px}
+.button-stage{position:relative;width:min(700px,94vw);height:120px;margin:auto}
+.choice-button{position:absolute;top:24px;border:1px solid rgba(255,225,171,.55);border-radius:999px;padding:15px 23px;font:700 13px Arial,sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:box-shadow .25s,background .25s}
+.choice-button:focus-visible{outline:3px solid #fff2c7;outline-offset:5px}
+.surprise-button{left:calc(50% - 250px);background:linear-gradient(135deg,#f7d99d,#d69670);color:#281b36;box-shadow:0 0 24px rgba(245,194,124,.35)}
+.surprise-button:hover{box-shadow:0 0 40px rgba(255,218,144,.75);background:#ffe5b1}
+.no-thanks-button{left:calc(50% + 18px);background:rgba(255,255,255,.07);color:#f4e9ff}
+.intro-status{height:20px;margin-top:8px;color:#e7c780;font:12px Arial,sans-serif}
+.awakening{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,242,205,.8) 0deg 1deg,transparent 1deg 13deg);-webkit-mask:radial-gradient(circle at center,transparent 0 10%,#000 38%,transparent 77%);mask:radial-gradient(circle at center,transparent 0 10%,#000 38%,transparent 77%)}
+body.launching .awakening{animation:awakening-burst 1500ms ease-out both}
+.cinematic-effects{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none;visibility:hidden}
+body.cinematic .cinematic-effects{visibility:visible}
+.portal-ring{position:absolute;width:min(84vh,84vw);height:min(84vh,84vw);left:50%;top:50%;border:2px solid rgba(255,225,164,.95);border-radius:50%;opacity:0;box-shadow:0 0 22px 4px rgba(255,216,135,.8),inset 0 0 30px rgba(255,211,124,.35)}
+body.cinematic .portal-ring{animation:portal-open 1600ms cubic-bezier(.16,1,.3,1) both}
+.constellation{position:absolute;inset:0;width:100%;height:100%}
+.constellation line{stroke:#ffe7a7;stroke-width:1.5;stroke-dasharray:1000;stroke-dashoffset:1000;filter:drop-shadow(0 0 5px #ffd36c)}
+body.cinematic .constellation line{animation:constellation-draw 1800ms ease-out forwards}
+.lightning-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.9),rgba(213,190,255,.38) 28%,transparent 72%)}
+body.cinematic .lightning-flash{animation:lightning-reveal 1200ms linear 2400ms both}
+.spotlight{position:absolute;inset:-40%;opacity:0;background:linear-gradient(90deg,transparent 46%,rgba(255,239,197,.02) 48%,rgba(255,239,197,.38) 50%,rgba(255,239,197,.02) 52%,transparent 54%);filter:blur(8px)}
+body.cinematic .spotlight{animation:spotlight-sweep 1900ms ease-in-out 3200ms both}
+.particle-field{position:absolute;inset:0}
+.particle{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffe5a1;opacity:0;box-shadow:0 0 10px 2px #ffc956}
+body.cinematic .particle{animation:particle-burst 1900ms cubic-bezier(.16,.7,.25,1) both}
+@keyframes sentence-arrive{0%{opacity:0;transform:scale(.35);filter:blur(5px)}65%{opacity:1;transform:scale(1.18);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes message-in{0%{opacity:0;transform:translateY(14px) scale(.92);filter:blur(5px)}70%{opacity:1;transform:translateY(-2px) scale(1.02);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes grand-entry{0%{opacity:0;filter:blur(18px) brightness(2.5);transform:translate(-50%,-50%) scale(.04) rotate(-48deg)}38%{opacity:1;filter:blur(2px) brightness(1.8);transform:translate(-50%,-50%) scale(1.16) rotate(8deg)}56%{filter:blur(0) brightness(1.3);transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}74%{transform:translate(-50%,-50%) scale(1.045) rotate(1.5deg)}88%{transform:translate(-50%,-50%) scale(.99) rotate(-.5deg)}100%{opacity:1;filter:blur(0) brightness(1);transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes awakening-burst{0%{opacity:0;transform:scale(.15) rotate(0)}22%{opacity:.9}100%{opacity:0;transform:scale(1.7) rotate(18deg)}}
+@keyframes portal-open{0%{opacity:0;transform:translate(-50%,-50%) scale(.02);filter:brightness(3)}35%{opacity:1}72%{transform:translate(-50%,-50%) scale(1.12);filter:brightness(1.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4);filter:brightness(1)}}
+@keyframes constellation-draw{0%{stroke-dashoffset:1000;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes lightning-reveal{0%,12%,25%,100%{opacity:0}6%,18%{opacity:.85}32%{opacity:.35}40%{opacity:0}}
+@keyframes spotlight-sweep{0%{opacity:0;transform:rotate(-35deg) scale(.8)}20%{opacity:.8}80%{opacity:.55}100%{opacity:0;transform:rotate(35deg) scale(1.15)}}
+@keyframes particle-burst{0%{opacity:0;transform:translate(0,0) scale(.2)}12%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes intro-launch{0%{transform:scale(1);filter:brightness(1);opacity:1}55%{transform:scale(1.06);filter:brightness(2);opacity:1}100%{transform:scale(.72);filter:blur(10px) brightness(3);opacity:0}}
+@keyframes button-ignite{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.13);filter:brightness(2.3);box-shadow:0 0 70px 28px rgba(255,226,160,.9)}100%{transform:scale(1.7);filter:brightness(3);opacity:0}}
+@keyframes rim-sweep{to{transform:rotate(360deg)}}
+@keyframes wheel-breathe{0%,100%{box-shadow:0 0 58px rgba(183,91,176,.13),inset 0 0 48px rgba(0,0,0,.2)}50%{box-shadow:0 0 92px rgba(255,204,120,.2),inset 0 0 68px rgba(255,214,138,.08)}}
+@keyframes twinkle{from{opacity:.12;transform:scale(.7)}to{opacity:.9;transform:scale(1.8)}}
+@media(max-width:600px){.wheel{width:92vw;height:92vw}.center{width:52%;height:52%}.orbit-label{width:145px;height:16px;font-size:5px}.phrase{font-size:14px}.title{font-size:8px}.button-stage{height:150px}.choice-button{left:50%;transform:translateX(-50%)}.surprise-button{top:0}.no-thanks-button{top:76px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style></head><body>
+<section class="intro" id="intro" aria-labelledby="intro-title">
+  <div class="intro-card">
+    <div class="intro-kicker">A little birthday magic</div>
+    <h1 class="intro-title" id="intro-title">Ready for a surprise?</h1>
+    <p class="intro-copy">A hundred little reasons to celebrate you.</p>
+    <div class="button-stage" id="button-stage">
+      <button class="choice-button surprise-button" id="surprise-button" type="button">Yes, surprise me! ✨</button>
+      <button class="choice-button no-thanks-button" id="no-thanks-button" type="button">No surprise for me, thanks</button>
+    </div>
+    <div class="intro-status" id="intro-status" aria-live="polite"></div>
+  </div>
+</section>
+<div class="awakening" aria-hidden="true"></div>
+<div class="cinematic-effects" aria-hidden="true">
+  <div class="portal-ring"></div>
+  <svg class="constellation" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+  <div class="lightning-flash"></div>
+  <div class="spotlight"></div>
+  <div class="particle-field"></div>
+</div>
+<div class="wheel" id="wheel"><div class="ring"></div><div class="center"><div class="title">100 WAYS TO SAY HAPPY BIRTHDAY</div><div class="phrase" id="phrase"></div><div class="counter" id="counter"></div></div></div>
+<script>
+const phrases=["Happy birthday to my cutest little sister and best friend, Anika! 🎂", "Happy birthday, Anika! I’m so lucky to have you as my sister and friend.", "Wishing my sweet little sister the happiest birthday ever!", "Happy birthday to my built-in best friend!", "To the cutest sister around: have the best birthday!", "Happy birthday, Anika! You make every day more fun.", "Hope your birthday is as lovely and special as you are!", "Wishing my favorite little sister a day full of cake and smiles.", "Happy birthday to my partner in fun!", "I’m so glad I get to call you my sister and my friend.", "Have a super-duper birthday, Anika!", "Happy birthday to the sweetest sister anyone could ask for.", "May your special day be full of your favorite things!", "Happy birthday! Thanks for always being such a fun friend.", "To my little sister: I hope your birthday is magical!", "Wishing you a year full of laughter, fun, and happy memories.", "Happy birthday to my favorite person to share secrets and laughs with!", "Hope your day is packed with surprises and treats!", "Happy birthday, Anika! You deserve all the happiness in the world.", "Have the best day, little sis!", "Happy birthday to my sister by chance and friend by choice!", "I hope your birthday is every bit as awesome as you are.", "Happy birthday to the cutest birthday girl!", "Wishing you a day filled with smiles, cake, and fun.", "I’m grateful every day to have a sister like you.", "Happy birthday, Anika! Keep being your wonderful self.", "Hope today is full of laughter and everything you love.", "To my lovely little sister and forever friend: happy birthday!", "Happy birthday! You make our family brighter and my days better.", "Sending my favorite little sister the biggest birthday wishes!", "Happy birthday to my one-of-a-kind sister and friend.", "Hope your birthday is bursting with fun!", "You’re the best sister and one of my favorite friends. Happy birthday!", "Happy birthday, Anika! Let’s make some more fun memories together.", "Wishing you a day as cheerful as your smile.", "Happy birthday to my adorable little sis!", "I hope your birthday is full of all the things that make you happy.", "To the sister who always makes me laugh: have a wonderful birthday!", "Happy birthday! I love having you as my little sister and friend.", "Hope your birthday is extra sweet, just like you.", "Happy birthday to my favorite teammate in all things fun!", "Wishing you the happiest birthday and the best year ahead.", "You’re not just my sister—you’re my friend, too. Happy birthday!", "Happy birthday, Anika! I hope today feels special from start to finish.", "To my sweet little sis: may all your birthday wishes come true!", "Happy birthday to the person who makes being a big sibling so fun.", "Hope your birthday is full of giggles, games, and yummy cake!", "Wishing my cutest little sister a day full of love and joy.", "Happy birthday! I’m always cheering you on.", "Anika, you’re the best sister and friend I could ask for.", "Happy birthday to my sunshine of a little sister!", "Hope your day is full of fun surprises and happy moments.", "Wishing you a birthday that’s as wonderful as our friendship.", "Happy birthday, little sis! Let’s celebrate you!", "You make the best sister and an even better friend. Happy birthday!", "Hope this year brings you lots of exciting adventures.", "Happy birthday to my favorite person to laugh with!", "May your birthday sparkle with happiness, Anika!", "I’m so glad we get to grow up together. Happy birthday!", "Wishing my lovely little sister a day she’ll always remember.", "Happy birthday! You bring so much joy to our family.", "Hope your birthday is full of smiles from morning to night.", "Happy birthday to my sweet sister and favorite buddy!", "Anika, I hope your day is filled with love, laughter, and cake.", "To my little sister and best friend: have a fantastic birthday!", "Happy birthday! Thanks for making life more fun.", "You’ll always be my little sister and one of my best friends.", "Have a wonderful birthday, Anika—you deserve it!", "Happy birthday to the cutest little sister in the world!", "Hope we make lots more happy memories together dthis year.", "Happy birthday! You’re a sister I adore and a friend I treasure.", "Wishing you the sweetest celebration, little sis!", "Anika, I hope today brings you everything you’ve been wishing for.", "Happy birthday to my favorite person to hang out with!", "You make even ordinary days special. Have the best birthday!", "Happy birthday, little sis! I’m lucky to have you.", "Sending you birthday hugs, laughs, and lots of cake!", "I hope your birthday is filled with the people and things you love.", "Happy birthday to my forever friend and favorite sister.", "Anika, you’re as kind and fun as you are cute. Happy birthday!", "Wishing you the happiest day for the happiest little sister.", "Happy birthday! Let’s celebrate with all your favorite treats.", "You make being your sibling such a joy. Have a great birthday!", "Happy birthday to my wonderful little sister and awesome friend.", "Hope your day is filled with fun, laughter, and happy surprises.", "I’m so proud to be your sibling. Happy birthday, Anika!", "Happy birthday! Keep smiling, dreaming, and being you.", "To my little sis: I hope this is your best birthday yet!", "Happy birthday to the sweetest friend I’m lucky enough to call my sister.", "May your birthday be full of hugs, giggles, and great memories.", "Anika, you make my life brighter. Happy birthday!", "Wishing my favorite little sister a year full of wonderful things.", "Happy birthday! I’ll always be here to laugh and celebrate with you.", "To my cutest little sister and dear friend: have an amazing day!", "Hope you feel extra loved on your birthday, Anika.", "Happy birthday! Life is more fun with you in it.", "Wishing you lots of joy today and all year long.", "Happy birthday to my little sister, my friend, and my favorite goofball!", "I love all the fun we share. Have the best birthday, Anika!", "Happy birthday, Anika! You’re the cutest little sister and the best friend I could ask for! 🎉"];const wheel=document.getElementById('wheel');const phrase=document.getElementById('phrase');const counter=document.getElementById('counter');
+const colors=['#6f86fa','#aa76f4','#f473a9','#ff9d72','#ffd077'];
+const emojis=['🎂','🎈','🎁','🎉','✨','💖','🌟','🧁','🎊','🥳','🌸','💕','🍰','💐','😊','🌷','🦋','🍭','💫','🤗'];
+function displayPhrase(index){return phrases[index].replace(/[ 🎂🎉]+$/u,'')+' '+emojis[index%emojis.length]}
+function mixColor(i){const k=i/(phrases.length-1)*4,p=Math.floor(k),t=k-p;const a=[[111,134,250],[170,118,244],[244,115,169],[255,157,114],[255,208,119]][p];const b=[[111,134,250],[170,118,244],[244,115,169],[255,157,114],[255,208,119]][Math.min(p+1,4)];const c=a.map((v,n)=>Math.round(v+(b[n]-v)*t));return `rgb(${c})`}
+for(let i=0;i<phrases.length;i++){
+  const angle=i*360/phrases.length-90;
+  const spoke=document.createElement('div');
+  spoke.className='spoke';
+  spoke.style.transform=`rotate(${angle}deg)`;
+  spoke.style.setProperty('--c',mixColor(i));
+  wheel.appendChild(spoke);
+  const label=document.createElement('div');
+  label.className='orbit-label';
+  label.dataset.index=i;
+  const text=document.createElement('span');
+  text.textContent=displayPhrase(i);
+  label.appendChild(text);
+  label.style.setProperty('--a',`${angle}deg`);
+  label.style.setProperty('--r','min(31vh,31vw)');
+  if(angle>90)label.classList.add('flip');
+  label.style.setProperty('--c',mixColor(i));
+  wheel.appendChild(label);
+}
+let i=0;
+function revealNext(){
+  const label=wheel.querySelector(`.orbit-label[data-index="${i}"]`);
+  label.classList.add('visible');
+  phrase.textContent=displayPhrase(i);
+  phrase.animate([
+    {opacity:0,transform:'translateY(14px) scale(.92)',filter:'blur(5px)'},
+    {opacity:1,transform:'translateY(-2px) scale(1.02)',filter:'blur(0)',offset:.7},
+    {opacity:1,transform:'translateY(0) scale(1)',filter:'blur(0)'}
+  ],{duration:850,easing:'cubic-bezier(.16,1,.3,1)'});
+  counter.textContent=`N° ${String(i+1).padStart(3,'0')}`;
+  i++;
+  if(i<phrases.length)setTimeout(revealNext,3000);
+}
+const intro=document.getElementById('intro');
+const surpriseButton=document.getElementById('surprise-button');
+const noThanksButton=document.getElementById('no-thanks-button');
+const buttonStage=document.getElementById('button-stage');
+const constellation=document.querySelector('.constellation');
+const particleField=document.querySelector('.particle-field');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const constellationPoints=Array.from({length:16},(_,index)=>{
+  const angle=(index/16)*Math.PI*2-Math.PI/2;
+  return {x:500+Math.cos(angle)*370,y:500+Math.sin(angle)*370};
+});
+const constellationEdges=[];
+for(let index=0;index<constellationPoints.length;index++){
+  constellationEdges.push([index,(index+1)%constellationPoints.length]);
+  if(index%2===0)constellationEdges.push([index,(index+4)%constellationPoints.length]);
+}
+constellationEdges.forEach(([from,to],index)=>{
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',constellationPoints[from].x);
+  line.setAttribute('y1',constellationPoints[from].y);
+  line.setAttribute('x2',constellationPoints[to].x);
+  line.setAttribute('y2',constellationPoints[to].y);
+  line.style.animationDelay=`${900+index*24}ms`;
+  constellation.appendChild(line);
+});
+for(let index=0;index<56;index++){
+  const particle=document.createElement('i');
+  const angle=Math.random()*Math.PI*2;
+  const distance=150+Math.random()*Math.min(innerWidth,innerHeight)*.48;
+  particle.className='particle';
+  particle.style.setProperty('--dx',`${Math.cos(angle)*distance}px`);
+  particle.style.setProperty('--dy',`${Math.sin(angle)*distance}px`);
+  particle.style.animationDelay=`${3700+Math.random()*450}ms`;
+  particleField.appendChild(particle);
+}
+let started=false;
+surpriseButton.addEventListener('click',()=>{
+  if(started)return;
+  started=true;
+  surpriseButton.classList.add('chosen');
+  noThanksButton.disabled=true;
+  intro.classList.add('launching');
+  document.body.classList.add('launching');
+  intro.inert=true;
+  setTimeout(()=>{
+    document.body.classList.remove('launching');
+    if(reducedMotion){
+      document.body.classList.add('started');
+      intro.classList.add('leaving');
+      revealNext();
+      return;
+    }
+    document.body.classList.add('cinematic');
+    setTimeout(()=>{
+      document.body.classList.remove('cinematic');
+      document.body.classList.add('started');
+      intro.classList.add('leaving');
+      setTimeout(revealNext,3700);
+    },6200);
+  },900);
+});
+function dodgeNoThanks(event){
+  if(event.pointerType==='mouse')event.preventDefault();
+  const bounds=buttonStage.getBoundingClientRect();
+  const button=noThanksButton.getBoundingClientRect();
+  const surprise=surpriseButton.getBoundingClientRect();
+  const maxX=Math.max(0,bounds.width-button.width);
+  const maxY=Math.max(0,bounds.height-button.height);
+  const safePositions=[];
+  for(let x=0;x<=maxX;x+=12){
+    for(let y=0;y<=maxY;y+=12){
+      const candidate={left:bounds.left+x,right:bounds.left+x+button.width,top:bounds.top+y,bottom:bounds.top+y+button.height};
+      const overlaps= candidate.left<surprise.right+12 && candidate.right>surprise.left-12 &&
+        candidate.top<surprise.bottom+12 && candidate.bottom>surprise.top-12;
+      if(!overlaps)safePositions.push({x,y});
+    }
+  }
+  if(!safePositions.length)return;
+  const pointerX=Number.isFinite(event.clientX)?event.clientX:button.left+button.width/2;
+  const pointerY=Number.isFinite(event.clientY)?event.clientY:button.top+button.height/2;
+  const position=safePositions.reduce((best,candidate)=>{
+    const x=bounds.left+candidate.x+button.width/2;
+    const y=bounds.top+candidate.y+button.height/2;
+    const distance=(x-pointerX)**2+(y-pointerY)**2;
+    return !best||distance>best.distance?{...candidate,distance}:best;
+  },null);
+  if(!position)return;
+  noThanksButton.style.transform='none';
+  noThanksButton.style.left=`${position.x}px`;
+  noThanksButton.style.top=`${position.y}px`;
+}
+noThanksButton.addEventListener('pointerenter',dodgeNoThanks);
+noThanksButton.addEventListener('pointerdown',dodgeNoThanks);
+let lastDodge=0;
+document.addEventListener('pointermove',event=>{
+  if(started||event.pointerType!=='mouse')return;
+  const button=noThanksButton.getBoundingClientRect();
+  const dx=Math.max(button.left-event.clientX,0,event.clientX-button.right);
+  const dy=Math.max(button.top-event.clientY,0,event.clientY-button.bottom);
+  if(dx*dx+dy*dy<125**2&&performance.now()-lastDodge>180){
+    lastDodge=performance.now();
+    dodgeNoThanks(event);
+  }
+},true);
+noThanksButton.addEventListener('click',()=>{
+  document.getElementById('intro-status').textContent='That’s okay — the surprise will be here if you change your mind.';
+});
+for(let n=0;n<90;n++){const star=document.createElement('i');star.className='star';const angle=Math.random()*Math.PI*2,r=44+Math.random()*46;star.style.left=(50+r*Math.cos(angle)/2)+'%';star.style.top=(50+r*Math.sin(angle)/2)+'%';star.style.animationDuration=`${1+Math.random()*2}s`;star.style.animationDelay=`${-Math.random()*3}s`;wheel.appendChild(star)}
+</script></body></html>
